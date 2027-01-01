@@ -38,7 +38,7 @@ __global__ void downSweepKernel(int *input, int stride, int N) {
   if (index < N && ((index + 1) % (2 * stride) == 0)) {
     float temp = input[index - stride];
     input[index - stride] = input[index];
-    input[index] = input[index] + temp;
+    input[index] += temp;
   }
 }
 
@@ -67,16 +67,19 @@ void exclusive_scan(int *input, int N, int *result) {
   // on the CPU.  Your implementation will need to make multiple calls
   // to CUDA kernel functions (that you must write) to implement the
   // scan.
+
+  cudaMemcpy(result, input, N * sizeof(int), cudaMemcpyDeviceToDevice);
+
   const int threadsPerBlock = 512;
   const int blocks = (N + threadsPerBlock - 1) / threadsPerBlock;
-  for (int stride = 1; stride <= N / 2; stride = stride * 2) {
-    upSweepKernel<<<blocks, threadsPerBlock>>>(input, stride, N);
+  for (int stride = 1; stride <= N / 2; stride *= 2) {
+    upSweepKernel<<<blocks, threadsPerBlock>>>(result, stride, N);
   }
 
-  cudaMemset(input + (N - 1), 0, sizeof(*input));
+  cudaMemset(result + (N - 1), 0, sizeof(*input));
 
-  for (int stride = N / 2; stride >= 1; stride = stride / 2) {
-    downSweepKernel<<<blocks, threadsPerBlock>>>(input, stride, N);
+  for (int stride = N / 2; stride >= 1; stride /= 2) {
+    downSweepKernel<<<blocks, threadsPerBlock>>>(result, stride, N);
   }
 }
 
