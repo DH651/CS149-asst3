@@ -165,7 +165,7 @@ double cudaScanThrust(int *inarray, int *end, int *resultarray) {
   return overallDuration;
 }
 
-__global__ void collectFlagsKernel(int *input, int N, float *flag) {
+__global__ void collectFlagsKernel(int *input, int N, int *flag) {
   int index = blockIdx.x * blockDim.x + threadIdx.x;
   if (index >= N)
     return;
