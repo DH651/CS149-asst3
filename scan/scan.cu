@@ -223,6 +223,8 @@ int find_repeats(int *device_input, int length, int *device_output) {
   cudaMemcpy(&num_pairs, d_positions + (length - 1), sizeof(int),
              cudaMemcpyDeviceToHost);
 
+  printf("length=%d, last_position=%d\n", length, num_pairs);
+
   scatterIndicesKernel<<<blocks, threadsPerBlock>>>(d_flags, d_positions,
                                                     length, device_output);
 
