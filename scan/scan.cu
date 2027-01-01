@@ -59,9 +59,11 @@ __global__ void block_offset_addition(int *input, int N, int *block_result) {
 
   int global_index = blockIdx.x * blockDim.x + threadIdx.x;
   int block_index = blockIdx.x;
+  if (global_index >= N)
+    return;
 
-  if (global_index < N) {
-    input[global_index] += block_result[block_index];
+  if (block_index != 0) {
+    input[global_index] += block_result[block_index - 1];
   }
 }
 
