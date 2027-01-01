@@ -208,16 +208,22 @@ int find_repeats(int *device_input, int length, int *device_output) {
   // the actual array length.
   int *d_flags;
   int *d_positions;
+  int rounded_length = nextPow2(length);
 
-  cudaMalloc(&d_flags, length * sizeof(int));
-  cudaMalloc(&d_positions, length * sizeof(int));
+  cudaMalloc(&d_flags, rounded_length * sizeof(int));
+  cudaMalloc(&d_positions, rounded_length * sizeof(int));
+
+  // Initialize all flags, including padding, to zero.
+  cudaMemset(d_flags, 0, rounded_length * sizeof(int));
 
   const int threadsPerBlock = 512;
   const int blocks = (length + threadsPerBlock - 1) / threadsPerBlock;
+
+  // Generate flags for actual input elements.
   collectFlagsKernel<<<blocks, threadsPerBlock>>>(device_input, length,
                                                   d_flags);
 
-  int rounded_length = nextPow2(length);
+  // Scan the entire padded array.
   exclusive_scan(d_flags, rounded_length, d_positions);
 
   //
@@ -237,6 +243,7 @@ int find_repeats(int *device_input, int length, int *device_output) {
   printf("\n");
   //
 
+  // Last actual position contains the total number of matches.
   int num_pairs;
   cudaMemcpy(&num_pairs, d_positions + (length - 1), sizeof(int),
              cudaMemcpyDeviceToHost);
