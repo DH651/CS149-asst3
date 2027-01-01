@@ -26,14 +26,14 @@ static inline int nextPow2(int n) {
   return n;
 }
 
-__global__ void upSweepKernel(float *input, int stride, int N) {
+__global__ void upSweepKernel(int *input, int stride, int N) {
   int index = blockIdx.x * blockDim.x + threadIdx.x;
   if (index < N && ((index + 1) % (2 * stride) == 0)) {
     input[index] = input[index] + input[index - stride];
   }
 }
 
-__global__ void downSweepKernel(float *input, int stride, int N) {
+__global__ void downSweepKernel(int *input, int stride, int N) {
   int index = blockIdx.x * blockDim.x + threadIdx.x;
   if (index < N && ((index + 1) % (2 * stride) == 0)) {
     float temp = input[index - stride];
@@ -70,14 +70,13 @@ void exclusive_scan(int *input, int N, int *result) {
   const int threadsPerBlock = 512;
   const int blocks = (N + threadsPerBlock - 1) / threadsPerBlock;
   for (int stride = 1; stride <= N / 2; stride = stride * 2) {
-    upSweepKernel<<<blocks, threadsPerBlock>>>(float *input, int stride, int N);
+    upSweepKernel<<<blocks, threadsPerBlock>>>(input, stride, N);
   }
 
   cudaMemset(input + (N - 1), 0, sizeof(*input));
 
   for (int stride = N / 2; stride >= 1; stride = stride / 2) {
-    downSweepKernel<<<blocks, threadsPerBlock>>>(float *input, int stride,
-                                                 int N);
+    downSweepKernel<<<blocks, threadsPerBlock>>>(input, stride, N);
   }
 }
 
@@ -166,15 +165,15 @@ double cudaScanThrust(int *inarray, int *end, int *resultarray) {
   return overallDuration;
 }
 
-__global__ void collectFlagsKernel(float *input, int N, float *flag) {
+__global__ void collectFlagsKernel(int *input, int N, float *flag) {
   int index = blockIdx.x * blockDim.x + threadIdx.x;
   if (index >= N)
     return;
   flag[index] = (index < N - 1 && input[index] == input[index + 1]) ? 1 : 0;
 }
 
-__global__ void scatterIndicesKernel(float *flag, float *position, int N,
-                                     float *output) {
+__global__ void scatterIndicesKernel(int *flag, int *position, int N,
+                                     int *output) {
   int index = blockIdx.x * blockDim.x + threadIdx.x;
   if (index >= N)
     return;
