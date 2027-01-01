@@ -42,13 +42,14 @@ __global__ void downSweepKernel(int *input, int stride, int N) {
   }
 }
 
-__global__ void sequential_blockrray_scan(int *block_result, int N) {
+__global__ void sequential_blockrray_scan(int *block_result,
+                                          int block_array_length) {
 
   int block_index = blockIdx.x;
   int thread_index = threadIdx.x;
 
   if (thread_index == 0) {
-    for (int i = 1; i < N; i++) {
+    for (int index = 1; index < block_array_length; index++) {
       block_result[index] += block_result[index - 1];
     }
     block_result[0] = 0;
