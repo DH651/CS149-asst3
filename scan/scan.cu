@@ -214,17 +214,20 @@ int find_repeats(int *device_input, int length, int *device_output) {
 
   const int threadsPerBlock = 512;
   const int blocks = (length + threadsPerBlock - 1) / threadsPerBlock;
-  collectFlagsKernel<<<threadsPerBlock, blocks>>>(device_input, length,
+  collectFlagsKernel<<<blocks, threadsPerBlock>>>(device_input, length,
                                                   d_flags);
 
   exclusive_scan(d_flags, length, d_positions);
 
-  int num_pairs = 0;
+  int num_pairs;
   cudaMemcpy(&num_pairs, d_positions + (length - 1), sizeof(int),
              cudaMemcpyDeviceToHost);
 
-  scatterIndicesKernel<<<threadsPerBlock, blocks>>>(d_flags, d_positions,
+  scatterIndicesKernel<<<blocks, threadsPerBlock>>>(d_flags, d_positions,
                                                     length, device_output);
+
+  cudaFree(d_flags);
+  cudaFree(d_positions);
 
   return num_pairs;
 }
