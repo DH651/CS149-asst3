@@ -114,14 +114,16 @@ double cudaScan(int *inarray, int *end, int *resultarray) {
   // students are free to implement an in-place scan on the result
   // vector if desired.  If you do this, you will need to keep this
   // in mind when calling exclusive_scan from find_repeats.
+  cudaMemset(device_input, 0, rounded_length * sizeof(int));
   cudaMemcpy(device_input, inarray, (end - inarray) * sizeof(int),
              cudaMemcpyHostToDevice);
+  cudaMemset(device_result, 0, rounded_length * sizeof(int));
   cudaMemcpy(device_result, inarray, (end - inarray) * sizeof(int),
              cudaMemcpyHostToDevice);
 
   double startTime = CycleTimer::currentSeconds();
 
-  exclusive_scan(device_input, rounded_length, device_result);
+  exclusive_scan(device_input, N, device_result);
 
   // Wait for completion
   cudaDeviceSynchronize();
