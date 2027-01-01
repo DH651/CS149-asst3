@@ -74,34 +74,35 @@ __global__ void block_exclusive_scan(int *input, int N, int threadsperBlock,
   int index = threadIdx.x;
   int global_index = blockIdx.x * blockDim.x + threadIdx.x;
 
-  __shared__ int temp[threadsperBlock];
+  __shared__ int temp[256];
 
-  temp[index] = input[global_index];
+  temp[index] = (global_index < N) ? input[global_index] : 0;
   __syncthreads();
 
-  for (int stride = 1; stride <= N / 2; stride *= 2) {
-    if (index < N && ((index + 1) % (2 * stride) == 0)) {
+  for (int stride = 1; stride <= threadsPerBlock / 2; stride *= 2) {
+    if (index < threadsPerBlock && ((index + 1) % (2 * stride) == 0)) {
       temp[index] = temp[index] + temp[index - stride];
     }
     __syncthreads();
   }
 
-  if (index == N - 1) {
+  if (index == threadsPerBlock - 1) {
     block_result[blockIdx.x] = temp[index];
     temp[index] = 0;
   }
   __syncthreads();
 
-  for (int stride = N / 2; stride >= 1; stride /= 2) {
-    if (index < N && ((index + 1) % (2 * stride) == 0)) {
+  for (int stride = threadsPerBlock / 2; stride >= 1; stride /= 2) {
+    if (index < threadsPerBlock && ((index + 1) % (2 * stride) == 0)) {
       int neighbour = temp[index - stride];
       temp[index - stride] = temp[index];
       temp[index] += neighbour;
     }
     __syncthreads();
   }
-
-  input[global_index] = temp[index];
+  if (global_index < N) {
+    input[global_index] = temp[index];
+  }
 }
 
 void exclusive_scan_v2(int *input, int N, int *result) {
@@ -120,6 +121,8 @@ void exclusive_scan_v2(int *input, int N, int *result) {
 
   block_offset_addition<<<num_blocks, threadsPerBlock>>>(result, N,
                                                          block_result);
+
+  cudaFree(block_result);
 }
 
 // exclusive_scan --
