@@ -63,16 +63,17 @@ __global__ void block_offset_addition(int *input, int N, int *block_result) {
     return;
 
   if (block_index != 0) {
-    input[global_index] += block_result[block_index - 1];
+    input[global_index] += block_result[block_index];
   }
 }
 
-__global__ void block_exclusive_scan(int *input, int N, int *block_result) {
+__global__ void block_exclusive_scan(int *input, int N, int threadsperBlock,
+                                     int *block_result) {
 
   int index = threadIdx.x;
   int global_index = blockIdx.x * blockDim.x + threadIdx.x;
 
-  __shared__ int temp[N];
+  __shared__ int temp[threadsperBlock];
 
   temp[index] = input[global_index];
   __syncthreads();
@@ -111,13 +112,13 @@ void exclusive_scan_v2(int *input, int N, int *result) {
   int *block_result;
   cudaMalloc(&block_result, num_blocks * sizeof(int));
 
-  block_exclusive_scan<<<num_blocks, threadsPerBlock>>>(result, N,
-                                                        block_result);
+  block_exclusive_scan<<<num_blocks, threadsPerBlock>>>(
+      result, N, threadsPerBlock, block_result);
 
   sequential_blockArray_scan<<<1, 1>>>(block_result, num_blocks);
 
   block_offset_addition<<<num_blocks, threadsPerBlock>>>(result, N,
-                                                         block_result)
+                                                         block_result);
 }
 
 // exclusive_scan --
