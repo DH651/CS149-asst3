@@ -36,7 +36,7 @@ __global__ void upSweepKernel(int *input, int stride, int N) {
 __global__ void downSweepKernel(int *input, int stride, int N) {
   int index = blockIdx.x * blockDim.x + threadIdx.x;
   if (index < N && ((index + 1) % (2 * stride) == 0)) {
-    float temp = input[index - stride];
+    int temp = input[index - stride];
     input[index - stride] = input[index];
     input[index] += temp;
   }
@@ -121,7 +121,7 @@ double cudaScan(int *inarray, int *end, int *resultarray) {
 
   double startTime = CycleTimer::currentSeconds();
 
-  exclusive_scan(device_input, N, device_result);
+  exclusive_scan(device_input, rounded_length, device_result);
 
   // Wait for completion
   cudaDeviceSynchronize();
