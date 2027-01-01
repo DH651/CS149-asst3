@@ -217,13 +217,14 @@ int find_repeats(int *device_input, int length, int *device_output) {
   collectFlagsKernel<<<blocks, threadsPerBlock>>>(device_input, length,
                                                   d_flags);
 
-  exclusive_scan(d_flags, length, d_positions);
+  int rounded_length = nextPow2(length);
+  exclusive_scan(d_flags, rounded_length, d_positions);
 
   int num_pairs;
   cudaMemcpy(&num_pairs, d_positions + (length - 1), sizeof(int),
              cudaMemcpyDeviceToHost);
 
-  printf("length=%d, last_position=%d\n", length, num_pairs);
+  printf("DEBUG: length=%d, num_pairs=%d\n", length, num_pairs);
 
   scatterIndicesKernel<<<blocks, threadsPerBlock>>>(d_flags, d_positions,
                                                     length, device_output);
