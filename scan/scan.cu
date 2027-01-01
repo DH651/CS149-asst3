@@ -208,7 +208,7 @@ int find_repeats(int *device_input, int length, int *device_output) {
   cudaMalloc(&d_positions, length * sizeof(int));
 
   const int threadsPerBlock = 512;
-  const int blocks = (N + threadsPerBlock - 1) / threadsPerBlock;
+  const int blocks = (length + threadsPerBlock - 1) / threadsPerBlock;
   collectFlagsKernel<<<threadsPerBlock, blocks>>>(device_input, length,
                                                   d_flags);
 
@@ -219,9 +219,9 @@ int find_repeats(int *device_input, int length, int *device_output) {
              cudaMemcpyDeviceToHost);
 
   scatterIndicesKernel<<<threadsPerBlock, blocks>>>(d_flags, d_positions,
-                                                    length, device_output)
+                                                    length, device_output);
 
-      return num_pairs;
+  return num_pairs;
 }
 
 //
