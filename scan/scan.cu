@@ -220,6 +220,23 @@ int find_repeats(int *device_input, int length, int *device_output) {
   int rounded_length = nextPow2(length);
   exclusive_scan(d_flags, rounded_length, d_positions);
 
+  //
+  int last_position;
+  cudaMemcpy(&last_position, d_positions + length - 1, sizeof(int),
+             cudaMemcpyDeviceToHost);
+
+  printf("last_position = %d\n", last_position);
+
+  int h_flags[20];
+
+  cudaMemcpy(h_flags, d_flags, 20 * sizeof(int), cudaMemcpyDeviceToHost);
+
+  printf("flags: ");
+  for (int i = 0; i < 20; i++)
+    printf("%d ", h_flags[i]);
+  printf("\n");
+  //
+
   int num_pairs;
   cudaMemcpy(&num_pairs, d_positions + (length - 1), sizeof(int),
              cudaMemcpyDeviceToHost);
