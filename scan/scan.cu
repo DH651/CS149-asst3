@@ -50,7 +50,7 @@ __global__ void sequential_blockArray_scan(int *block_result,
 
   if (thread_index == 0) {
     int sum = 0;
-    for (int index = 1; index < block_array_length; index++) {
+    for (int index = 0; index < block_array_length; index++) {
       int value = block_result[index];
       block_result[index] = sum;
       sum += value;
