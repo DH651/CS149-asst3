@@ -68,13 +68,13 @@ __global__ void block_offset_addition(int *input, int N, int *block_result) {
   }
 }
 
-__global__ void block_exclusive_scan(int *input, int N, int threadsperBlock,
+__global__ void block_exclusive_scan(int *input, int N, int threadsPerBlock,
                                      int *block_result) {
 
   int index = threadIdx.x;
   int global_index = blockIdx.x * blockDim.x + threadIdx.x;
 
-  __shared__ int temp[256];
+  __shared__ int temp[threadsPerBlock];
 
   temp[index] = (global_index < N) ? input[global_index] : 0;
   __syncthreads();
