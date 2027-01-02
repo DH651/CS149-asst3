@@ -42,8 +42,8 @@ __global__ void downSweepKernel(int *input, int stride, int N) {
   }
 }
 
-__global__ void sequential_blockrray_scan(int *block_result,
-                                          int block_array_length) {
+__global__ void sequential_blockArray_scan(int *block_result,
+                                           int block_array_length) {
 
   int block_index = blockIdx.x;
   int thread_index = threadIdx.x;
