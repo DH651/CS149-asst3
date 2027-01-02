@@ -49,8 +49,11 @@ __global__ void sequential_blockArray_scan(int *block_result,
   int thread_index = threadIdx.x;
 
   if (thread_index == 0) {
+    int sum = 0;
     for (int index = 1; index < block_array_length; index++) {
-      block_result[index] += block_result[index - 1];
+      int value = block_result[index];
+      block_result[index] = sum;
+      sum += value;
     }
     block_result[0] = 0;
   }
