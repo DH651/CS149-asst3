@@ -74,7 +74,7 @@ __global__ void block_exclusive_scan(int *input, int N, int threadsPerBlock,
   int index = threadIdx.x;
   int global_index = blockIdx.x * blockDim.x + threadIdx.x;
 
-  __shared__ int temp[threadsPerBlock];
+  __shared__ int temp[256];
 
   temp[index] = (global_index < N) ? input[global_index] : 0;
   __syncthreads();
