@@ -296,7 +296,7 @@ int find_repeats(int *device_input, int length, int *device_output) {
                                                   d_flags);
 
   // Scan the entire padded array.
-  exclusive_scan(d_flags, rounded_length, d_positions);
+  exclusive_scan_v2(d_flags, rounded_length, d_positions);
 
   // Last actual position contains the total number of matches.
   int num_pairs;
