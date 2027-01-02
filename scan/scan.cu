@@ -55,7 +55,6 @@ __global__ void sequential_blockArray_scan(int *block_result,
       block_result[index] = sum;
       sum += value;
     }
-    block_result[0] = 0;
   }
 }
 
